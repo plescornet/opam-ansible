@@ -19,6 +19,22 @@
     - opam_install_method == 'existing'
     - opam_existing_check.rc != 0
 
+- name: Set opam execution context
+  ansible.builtin.set_fact:
+    opam_become_user: "{{ (opam_install_location == 'system_wide') | ternary('root', opam_user) }}"
+    opam_environment: >-
+      {{ {
+        'OPAMROOT': (opam_install_location == 'system_wide') | ternary(opam_root_location_system_wide, opam_root_location_user),
+        'OPAMROOTISOK': 'true'
+      } if opam_install_method != 'existing' else {} }}
+
+- name: Warn that opam_install_location is ignored with existing method
+  ansible.builtin.debug:
+    msg: >-
+      opam_install_location='{{ opam_install_location }}' is ignored when
+      opam_install_method='existing'. OPAM uses its own configured root.
+  when: opam_install_method == 'existing'
+
 - name: Install and configure opam
   block:
     - name: Install Opam executable {{ opam_install_method }}
@@ -41,11 +57,9 @@
         - ansible.builtin.import_tasks: postinstall/vscode.yml
 
     - name: Configure the default switch as "{{ default_switch }}"
-      become: true
-      become_user: "{{ (opam_install_location == 'system_wide') | ternary('root', opam_user) }}"
-      environment:
-        OPAMROOT: "{{ (opam_install_location == 'system_wide') | ternary(opam_root_location_system_wide, opam_root_location_user) }}"
-        OPAMROOTISOK: "true"
+      become: "{{ opam_install_method != 'existing' }}"
+      become_user: "{{ (opam_install_method != 'existing') | ternary(opam_become_user, omit) }}"
+      environment: "{{ opam_environment }}"
       ansible.builtin.command:
         cmd: "opam switch {{ default_switch }}"
       changed_when: false

@@ -70,6 +70,7 @@ argument_specs:
           - "Defines the installation scope of OPAM."
           - "'system_wide' installs OPAM globally, requiring sudo."
           - "'user' installs OPAM under the user's home directory."
+          - "Ignored when opam_install_method is 'existing' (OPAM uses its own configured root)."
 
       opam_root_location_system_wide:
         type: str

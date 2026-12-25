@@ -1,5 +1,6 @@
 - name: Configure {{ vscode_executable_name }}
-  become_user: "{{ post_install_user }}"
+  become: "{{ opam_install_method != 'existing' }}"
+  become_user: "{{ (opam_install_method != 'existing') | ternary(post_install_user, omit) }}"
   ansible.builtin.command:
     cmd: "{{ vscode_executable_name }} --install-extension {{ vscode_extensions | join(' --install-extension ') }}"
   when: configure_vscode

@@ -12,7 +12,7 @@ If you want to install opam through the system package manager, you need to know
 
 Direct installation supports Linux only and downloads a verified, pinned OPAM release binary. Set `opam_direct_url` to the exact binary URL and `opam_direct_checksum` to its SHA-256 in Ansible format (`sha256:<64-hex-character checksum>`). Find official release binaries at [OPAM releases](https://github.com/ocaml/opam/releases). Set `opam_replace_package_managed: true` only when the role should remove an existing package-manager OPAM installation.
 
-With `opam_install_method: existing`, the role skips installation and configuration entirely and uses the opam already accessible via PATH. The role verifies that `opam --version` succeeds and fails explicitly otherwise. Note: switch and package management with `existing` is not yet fully implemented (become/OPAMROOT handling is still being refined).
+With `opam_install_method: existing`, the role skips installation and configuration entirely and uses the opam already accessible via PATH. The role verifies that `opam --version` succeeds and fails explicitly otherwise. All operations (switch creation, package installation) run as the current user without `become`. Note: `opam_install_location` is ignored in this mode — opam uses its own configured root. External system dependencies required by opam packages may still need manual installation if they require root privileges.
 
 If you specify an opam package with external dependencies, they are installed through the system package manager.
 
