@@ -1,6 +1,6 @@
 - name: Configure ocaml jupyter kernel for user {{ opam_user }}
   when: configure_jupyter
-  become: "{{ opam_install_method != 'existing' and opam_install_location == 'system_wide' }}"
+  become: "{{ opam_use_become and opam_install_location == 'system_wide' }}"
   environment: "{{ opam_environment }}"
   block:
     - name: Activate the opam environment
@@ -15,6 +15,6 @@
       register: ocaml_kernel
       changed_when: false
     - name: Install the ocaml kernel
-      become: "{{ opam_install_method != 'existing' }}"
+      become: "{{ opam_use_become }}"
       ansible.builtin.command: "jupyter kernelspec install --name ocaml-jupyter-{{ jupyter_switch }} {{ opam_switch_prefix.stdout }}/share/jupyter"
       changed_when: false

@@ -10,38 +10,39 @@ argument_specs:
     options:
       opam_install_method:
         type: str
-        required: true
+        required: false
+        default: existing
         choices:
-          - direct
-          - package_manager
           - existing
+          - package_manager
+          - direct
         description:
           - "Defines the method of installing OPAM."
-          - "'direct' installs a verified, pinned Linux OPAM release binary."
-          - "'package_manager' installs via a system's package manager."
-          - "'existing' uses an already-installed OPAM accessible via PATH (no installation, no become). Full support pending."
+          - "'existing' (default) uses an already-installed OPAM accessible via PATH. No installation, no configuration, no become."
+          - "'package_manager' installs via a system's package manager (apt, dnf, ...)."
+          - "'direct' is DEPRECATED and will be removed in version 1.0. Downloads a pinned Linux release binary."
 
       opam_direct_url:
         type: str
         default: ""
         description:
-          - "Pinned URL of the Linux OPAM release binary for direct installation."
+          - "DEPRECATED — Pinned URL of the Linux OPAM release binary for direct installation."
 
       opam_direct_checksum:
         type: str
         default: ""
         description:
-          - "SHA-256 checksum for opam_direct_url, formatted as sha256:<checksum>."
+          - "DEPRECATED — SHA-256 checksum for opam_direct_url, formatted as sha256:<checksum>."
 
       opam_direct_destination:
         type: path
         default: /usr/local/bin/opam
-        description: "Destination for the direct-install OPAM binary."
+        description: "DEPRECATED — Destination for the direct-install OPAM binary."
 
       opam_replace_package_managed:
         type: bool
         default: false
-        description: "Remove the package-manager OPAM package before direct installation."
+        description: "DEPRECATED — Remove the package-manager OPAM package before direct installation."
 
       opam_external_dependencies:
         type: list
@@ -62,30 +63,30 @@ argument_specs:
 
       opam_install_location:
         type: str
-        required: true
+        required: false
+        default: ""
         choices:
+          - ""
           - system_wide
           - user
         description:
           - "Defines the installation scope of OPAM."
-          - "'system_wide' installs OPAM globally, requiring sudo."
-          - "'user' installs OPAM under the user's home directory."
-          - "Ignored when opam_install_method is 'existing' (OPAM uses its own configured root)."
+          - "Empty (default): opam decides its own root location (usually ~/.opam). No environment override, no become."
+          - "'system_wide' installs OPAM globally, requiring sudo. Root defaults to /opt/opam."
+          - "'user' installs OPAM under the user's home directory. Root defaults to ~/.opam."
 
-      opam_root_location_system_wide:
+      opam_root_location:
         type: str
-        default: /opt/opam
-        description: "Root directory for system-wide OPAM installations."
-
-      opam_root_location_user:
-        type: str
-        default: "{{ ansible_facts['env']['HOME'] + '/.opam' }}"
-        description: "Root directory for user OPAM installations."
+        default: ""
+        description:
+          - "Single root location for the OPAM installation."
+          - "When empty (default), opam chooses its own root (~/.opam typically)."
+          - "When set, this path is used as OPAMROOT regardless of opam_install_location."
 
       opam_user:
         type: str
         default: "{{ ansible_facts['user_id'] }}"
-        description: "The user for user-level OPAM installations."
+        description: "The user for user-level OPAM operations (postinstall, become_user)."
 
       opam_switches:
         type: list
@@ -128,7 +129,7 @@ argument_specs:
             type: bool
             default: false
             description: "Flag to allow invariant updates during package upgrades (global default : false, should be set for each switch)."
-      
+
       global_allow_invariant_updates:
         type: bool
         default: false

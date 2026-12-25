@@ -3,7 +3,7 @@
   become: true
   become_user: "{{ opam_user }}"
   ansible.builtin.stat:
-    path: "{{ opam_root_location_user }}/config"
+    path: "{{ opam_root_effective }}/config"
   register: opam_user_root_config
 
 - name: Initialize OPAM for user-level installation
@@ -13,7 +13,7 @@
   become: true
   become_user: "{{ opam_user }}"
   environment:
-    OPAMROOT: "{{ opam_root_location_user }}"
+    OPAMROOT: "{{ opam_root_effective }}"
     OPAMROOTISOK: "true"
   ansible.builtin.command:
-    cmd: opam init --root={{ opam_root_location_user }} --yes --shell-setup --bare
+    cmd: opam init --root={{ opam_root_effective }} --yes --shell-setup --bare

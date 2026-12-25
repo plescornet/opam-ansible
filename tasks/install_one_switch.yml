@@ -1,12 +1,12 @@
 - name: Install OPAM switch "{{ item.name }}"
-  become: "{{ opam_install_method != 'existing' and opam_install_location == 'system_wide' }}"
+  become: "{{ opam_use_become and opam_install_location == 'system_wide' }}"
   environment: "{{ opam_environment }}"
   block:
     - name: List installed switches
       ansible.builtin.command:
         cmd: opam switch list --short
-      become: "{{ opam_install_method != 'existing' }}"
-      become_user: "{{ (opam_install_method != 'existing') | ternary(opam_become_user, omit) }}"
+      become: "{{ opam_use_become }}"
+      become_user: "{{ opam_use_become | ternary(opam_become_user, omit) }}"
       register: opam_switch_list
       changed_when: false
 
@@ -38,8 +38,8 @@
           | cut -d. -f2-
           | sort -V
           | tail -1
-      become: "{{ opam_install_method != 'existing' }}"
-      become_user: "{{ (opam_install_method != 'existing') | ternary(opam_become_user, omit) }}"
+      become: "{{ opam_use_become }}"
+      become_user: "{{ opam_use_become | ternary(opam_become_user, omit) }}"
       register: opam_switch_latest_compiler
       changed_when: false
       when: item.compiler == 'latest'
@@ -49,8 +49,8 @@
         cmd: >-
           opam list --switch={{ item.name }} --installed --invariant
           --short --columns=version
-      become: "{{ opam_install_method != 'existing' }}"
-      become_user: "{{ (opam_install_method != 'existing') | ternary(opam_become_user, omit) }}"
+      become: "{{ opam_use_become }}"
+      become_user: "{{ opam_use_become | ternary(opam_become_user, omit) }}"
       register: opam_switch_compiler
       changed_when: false
       when:
@@ -84,15 +84,15 @@
     - name: Remove switch with a different compiler - switch "{{ item.name }}"
       ansible.builtin.command:
         cmd: opam switch remove --yes {{ item.name }}
-      become: "{{ opam_install_method != 'existing' }}"
-      become_user: "{{ (opam_install_method != 'existing') | ternary(opam_become_user, omit) }}"
+      become: "{{ opam_use_become }}"
+      become_user: "{{ opam_use_become | ternary(opam_become_user, omit) }}"
       when:
         - opam_switch_compiler_mismatch
         - opam_switch_mismatch_policy == 'recreate'
 
     - name: Create switch - switch "{{ item.name }}"
-      become: "{{ opam_install_method != 'existing' }}"
-      become_user: "{{ (opam_install_method != 'existing') | ternary(opam_become_user, omit) }}"
+      become: "{{ opam_use_become }}"
+      become_user: "{{ opam_use_become | ternary(opam_become_user, omit) }}"
       ansible.builtin.command:
         cmd: >-
           opam switch create {{ item.name }}
@@ -105,8 +105,8 @@
         )
 
     - name: Get external dependencies - switch "{{ item.name }}"
-      become: "{{ opam_install_method != 'existing' }}"
-      become_user: "{{ (opam_install_method != 'existing') | ternary(opam_become_user, omit) }}"
+      become: "{{ opam_use_become }}"
+      become_user: "{{ opam_use_become | ternary(opam_become_user, omit) }}"
       ansible.builtin.command:
         cmd: >-
           opam list --switch={{ item.name }} --external --resolve={{ item.packages | join(',') }}
@@ -116,7 +116,7 @@
       when: item.packages | length > 0
 
     - name: Install packages external dependencies - switch "{{ item.name }}"
-      become: "{{ opam_install_method != 'existing' }}"
+      become: "{{ opam_use_become }}"
       ansible.builtin.package:
         name: "{{ opam_external_dependencies.stdout_lines }}"
         state: present
@@ -127,8 +127,8 @@
     - name: Check packages - switch "{{ item.name }}"
       ansible.builtin.command:
         cmd: opam install --switch={{ item.name }} --check {{ item.packages | join(' ') }}
-      become: "{{ opam_install_method != 'existing' }}"
-      become_user: "{{ (opam_install_method != 'existing') | ternary(opam_become_user, omit) }}"
+      become: "{{ opam_use_become }}"
+      become_user: "{{ opam_use_become | ternary(opam_become_user, omit) }}"
       register: opam_install_check
       changed_when: false
       failed_when: opam_install_check.rc not in [0, 1]
@@ -137,8 +137,8 @@
     - name: Install missing packages - switch "{{ item.name }}"
       ansible.builtin.command:
         cmd: opam install --confirm-level=unsafe-yes --color=never --switch={{ item.name }} {{ item.packages | join(' ') }}
-      become: "{{ opam_install_method != 'existing' }}"
-      become_user: "{{ (opam_install_method != 'existing') | ternary(opam_become_user, omit) }}"
+      become: "{{ opam_use_become }}"
+      become_user: "{{ opam_use_become | ternary(opam_become_user, omit) }}"
       changed_when: true
       when:
         - item.packages | length > 0
@@ -149,8 +149,8 @@
         cmd: >-
           opam upgrade --switch={{ item.name }} --check
           {{ item.allow_invariant_updates | default(global_allow_invariant_updates) | ternary('--update-invariant', '') }}
-      become: "{{ opam_install_method != 'existing' }}"
-      become_user: "{{ (opam_install_method != 'existing') | ternary(opam_become_user, omit) }}"
+      become: "{{ opam_use_become }}"
+      become_user: "{{ opam_use_become | ternary(opam_become_user, omit) }}"
       register: opam_upgrade_check
       changed_when: false
       failed_when: opam_upgrade_check.rc not in [0, 1]
@@ -162,8 +162,8 @@
         cmd: >
           opam upgrade --confirm-level=unsafe-yes --color=never --switch={{ item.name }}
           {{ item.allow_invariant_updates | default(global_allow_invariant_updates) | ternary('--update-invariant', '') }}
-      become: "{{ opam_install_method != 'existing' }}"
-      become_user: "{{ (opam_install_method != 'existing') | ternary(opam_become_user, omit) }}"
+      become: "{{ opam_use_become }}"
+      become_user: "{{ opam_use_become | ternary(opam_become_user, omit) }}"
       changed_when: true
       when:
         - opam_update_output is changed

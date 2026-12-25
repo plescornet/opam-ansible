@@ -4,14 +4,14 @@
   block:
     - name: Check whether system-wide OPAM root is initialized
       ansible.builtin.stat:
-        path: "{{ opam_root_location_system_wide }}/config"
+        path: "{{ opam_root_effective }}/config"
       register: opam_system_root_config
 
     - name: Initialize OPAM (system-wide)
       ansible.builtin.command:
-        cmd: opam init --root={{ opam_root_location_system_wide }} --bare -n
+        cmd: opam init --root={{ opam_root_effective }} --bare -n
       environment:
-        OPAMROOT: "{{ opam_root_location_system_wide }}"
+        OPAMROOT: "{{ opam_root_effective }}"
         OPAMROOTISOK: "true"
       when: not opam_system_root_config.stat.exists
 
@@ -19,10 +19,10 @@
       ansible.builtin.copy:
         dest: /etc/profile.d/opam.sh
         content: |
-          export OPAMROOT={{ opam_root_location_system_wide }}
+          export OPAMROOT={{ opam_root_effective }}
           export OPAMROOTISOK=true
-          eval $(opam env --root={{ opam_root_location_system_wide }})
-          . {{ opam_root_location_system_wide }}/opam-init/init.sh > /dev/null 2> /dev/null || true
+          eval $(opam env --root={{ opam_root_effective }})
+          . {{ opam_root_effective }}/opam-init/init.sh > /dev/null 2> /dev/null || true
         mode: "0644"
 
     - name: Link OPAM environment script for X11 sessions

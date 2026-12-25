@@ -5,17 +5,23 @@
 ### Opam installation ###
 #########################
 
-# Installation method: 'package_manager', 'direct' (using a verified release binary),
-# or 'existing' (use an already-installed opam accessible via PATH — no installation).
-opam_install_method: direct
+# Installation method:
+#   'existing'       (default) use an already-installed opam accessible via PATH.
+#                    No installation, no configuration, no become.
+#   'package_manager' install opam via the system package manager (apt, dnf, ...).
+#   'direct'         DEPRECATED — download a pinned release binary.
+#                    Will be removed in version 1.0.
+opam_install_method: existing
 
 # Direct installation is Linux-only. Set these to a pinned release asset from:
 # https://github.com/ocaml/opam/releases
+# DEPRECATED — only used when opam_install_method is 'direct'.
 opam_direct_url: ""
 opam_direct_checksum: ""
 opam_direct_destination: /usr/local/bin/opam
 
 # Remove a package-manager installation before installing the direct binary.
+# DEPRECATED — only used when opam_install_method is 'direct'.
 opam_replace_package_managed: false
 
 # External dependencies required for the installation
@@ -33,17 +39,20 @@ opam_package_name: opam
 ### Opam configuration ###
 ##########################
 
-# Installation location: 'system_wide' or 'user'.
-opam_install_location: system_wide
+# Installation location: 'system_wide', 'user', or '' (empty, default).
+# When empty, opam decides its own root location (usually ~/.opam).
+# When 'system_wide', opam root defaults to /opt/opam (overridable via opam_root_location).
+# When 'user', opam root defaults to ~/.opam (overridable via opam_root_location).
+opam_install_location: ""
 
-# The specific folder can be set below, but the user initialization will be done in the user's home directory without sudo to avoid permission issues
+# Single root location for the opam installation.
+# When empty (default), opam chooses its own root (~/.opam typically).
+# When set, this path is used as OPAMROOT regardless of opam_install_location.
+opam_root_location: ""
 
-# In case of system-wide installation, the root location of the OPAM installation will only be writable by root/sudo
-opam_root_location_system_wide: /opt/opam
-
-# In case of user installation, the root location of the OPAM installation will be in the user's home directory and user-writable
-opam_root_location_user: "{{ ansible_facts['env']['HOME'] + '/.opam' }}"
+# The user used for user-level operations (postinstall, become_user).
 opam_user: "{{ ansible_facts['user_id'] }}"
+
 #####################
 ### Opam packages ###
 #####################
