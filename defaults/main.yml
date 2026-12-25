@@ -5,7 +5,8 @@
 ### Opam installation ###
 #########################
 
-# Installation method: 'package_manager' or 'direct' (using a verified release binary)
+# Installation method: 'package_manager', 'direct' (using a verified release binary),
+# or 'existing' (use an already-installed opam accessible via PATH — no installation).
 opam_install_method: direct
 
 # Direct installation is Linux-only. Set these to a pinned release asset from:

@@ -14,10 +14,12 @@ argument_specs:
         choices:
           - direct
           - package_manager
+          - existing
         description:
           - "Defines the method of installing OPAM."
           - "'direct' installs a verified, pinned Linux OPAM release binary."
           - "'package_manager' installs via a system's package manager."
+          - "'existing' uses an already-installed OPAM accessible via PATH (no installation, no become). Full support pending."
 
       opam_direct_url:
         type: str

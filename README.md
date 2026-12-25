@@ -6,11 +6,13 @@ Manages the installation, switch creation, and configuration of [opam](https://o
 Requirements
 ------------
 
-Executing this role **does not require opam installed**. The role will install opam for you.
+Executing this role **does not require opam installed** (unless using `opam_install_method: existing`). The role will install opam for you.
 
 If you want to install opam through the system package manager, you need to know the opam package manager name for your system (default is `opam`). You can find it [here](https://opam.ocaml.org/doc/Install.html).
 
 Direct installation supports Linux only and downloads a verified, pinned OPAM release binary. Set `opam_direct_url` to the exact binary URL and `opam_direct_checksum` to its SHA-256 in Ansible format (`sha256:<64-hex-character checksum>`). Find official release binaries at [OPAM releases](https://github.com/ocaml/opam/releases). Set `opam_replace_package_managed: true` only when the role should remove an existing package-manager OPAM installation.
+
+With `opam_install_method: existing`, the role skips installation and configuration entirely and uses the opam already accessible via PATH. The role verifies that `opam --version` succeeds and fails explicitly otherwise. Note: switch and package management with `existing` is not yet fully implemented (become/OPAMROOT handling is still being refined).
 
 If you specify an opam package with external dependencies, they are installed through the system package manager.
 
@@ -19,7 +21,7 @@ Role Variables
 
 The required variables are :
 
-- `opam_install_method` : The method used to install opam. Can be `package_manager` (using, `apt`, `dnf` or your favorite distribution package manager) or `direct` (downloads a verified, pinned Linux release binary).
+- `opam_install_method` : The method used to install opam. Can be `package_manager` (using, `apt`, `dnf` or your favorite distribution package manager), `direct` (downloads a verified, pinned Linux release binary), or `existing` (uses an already-installed opam accessible via PATH — no installation, no configuration). Default is `direct`.
 - `opam_install_location` : either `system_wide` for a system-wide installation or `user` for a user installation. Default is `system_wide`. For a user installation, it will install opam in the user's home directory `~/.opam`. For a system-wide installation, it will default to installing opam in `/opt/opam` (you can alter this with the `opam_root_location_system_wide` variable).
 - `opam_direct_url` and `opam_direct_checksum`: required when `opam_install_method: direct`. They identify and verify a pinned Linux OPAM release binary.
 

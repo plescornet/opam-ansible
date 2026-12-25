@@ -1,11 +1,33 @@
 ---
+- name: Verify opam is accessible via PATH when using 'existing' method
+  ansible.builtin.command: opam --version
+  register: opam_existing_check
+  changed_when: false
+  failed_when: false
+  when: opam_install_method == 'existing'
+
+- name: Abort if opam is not accessible in PATH
+  ansible.builtin.assert:
+    that:
+      - opam_existing_check.rc == 0
+    fail_msg: >-
+      opam_install_method='existing' requires opam to be already installed
+      and accessible via PATH, but 'opam --version' failed.
+      Install opam first, ensure it is in PATH, or use
+      opam_install_method='direct' or 'package_manager' instead.
+  when:
+    - opam_install_method == 'existing'
+    - opam_existing_check.rc != 0
+
 - name: Install and configure opam
   block:
     - name: Install Opam executable {{ opam_install_method }}
       ansible.builtin.include_tasks: install_opam/install_{{ opam_install_method }}.yml
+      when: opam_install_method != 'existing'
 
     - name: Configure Opam {{ opam_install_location }}
       ansible.builtin.include_tasks: configure_opam/configure_{{ opam_install_location }}.yml
+      when: opam_install_method != 'existing'
 
     - name: Install Opam switches
       ansible.builtin.import_tasks: install_switches.yml
