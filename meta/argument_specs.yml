@@ -135,6 +135,11 @@ argument_specs:
         default: false
         description: "Global flag to allow invariant updates during package upgrades."
 
+      opam_upgrade_packages:
+        type: bool
+        default: true
+        description: "Whether to run 'opam upgrade' on switches after installing packages. Set to false to skip upgrade checks entirely (faster playbook runs)."
+
       opam_latest_mismatch:
         type: str
         choices:

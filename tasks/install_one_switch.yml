@@ -154,7 +154,7 @@
       register: opam_upgrade_check
       changed_when: false
       failed_when: opam_upgrade_check.rc not in [0, 1]
-      when: opam_update_output is changed
+      when: opam_upgrade_packages
 
     - name: Upgrade packages - switch "{{ item.name }}"
       ansible.builtin.command:
@@ -166,5 +166,5 @@
       become_user: "{{ opam_use_become | ternary(opam_become_user, omit) }}"
       changed_when: true
       when:
-        - opam_update_output is changed
+        - opam_upgrade_packages
         - opam_upgrade_check.rc == 0

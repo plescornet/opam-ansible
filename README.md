@@ -77,6 +77,9 @@ Role Variables
   ```
 - `default_switch` : the name of the switch to set as the default. Default is `""`.
   If you don't set it, the role leaves opam's default switch unchanged.
+- `opam_upgrade_packages` : whether to run `opam upgrade` on switches after installing
+  packages. Default is `true`. Set to `false` to skip upgrade checks entirely
+  (faster playbook runs, useful when you pin exact package versions).
 - `configure_vscode`, `configure_jupyter` and `configure_user_setup` are boolean variables
   that will configure the corresponding tools for the user. Default is `false`.
 

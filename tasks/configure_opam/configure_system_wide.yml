@@ -36,3 +36,9 @@
         dest: /etc/sudoers.d/opam
         content: 'Defaults env_keep += "OPAMROOT OPAMROOTISOK"'
         mode: "0440"
+      register: opam_sudoers_copy
+
+    - name: Validate sudoers file syntax
+      ansible.builtin.command: visudo -c -f /etc/sudoers.d/opam
+      changed_when: false
+      when: opam_sudoers_copy is changed

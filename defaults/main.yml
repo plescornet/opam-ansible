@@ -61,6 +61,10 @@ opam_switches: []
 default_switch: ""
 global_allow_invariant_updates: false
 
+# Whether to run 'opam upgrade' on switches after installing packages.
+# Set to false to skip upgrade checks entirely (faster playbook runs).
+opam_upgrade_packages: true
+
 # Policy for an existing switch declared with compiler 'latest' when the
 # installed compiler is older than the newest available one:
 #   skip     keep the switch untouched (historical behaviour)
