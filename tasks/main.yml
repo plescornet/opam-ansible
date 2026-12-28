@@ -26,6 +26,18 @@
       in version 1.0. Please use 'package_manager' or 'existing' instead.
   when: opam_install_method == 'direct'
 
+- name: Validate user installation consistency
+  ansible.builtin.assert:
+    that:
+      - opam_user == ansible_user_id
+    fail_msg: >-
+      opam_install_location='user' requires opam_user ('{{ opam_user }}')
+      to match the Ansible runtime user ('{{ ansible_user_id }}').
+      For multi-user deployments, use opam_install_location='system_wide'.
+  when:
+    - opam_install_location == 'user'
+    - opam_install_method != 'existing'
+
 - name: Compute effective OPAM root location
   ansible.builtin.set_fact:
     opam_root_effective: >-
