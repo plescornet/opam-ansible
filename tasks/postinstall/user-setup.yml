@@ -1,8 +1,19 @@
-- name: Execute opam user-setup install for user {{ post_install_user }}
-  when: configure_user_setup
+- name: Check user-setup changes needed for user {{ post_install_user }}
   become: "{{ opam_use_become }}"
   become_user: "{{ opam_use_become | ternary(post_install_user, omit) }}"
   ansible.builtin.command:
-    cmd: "opam user-setup install"
+    cmd: opam user-setup install --dry-run
+  register: user_setup_dryrun
+  changed_when: false
+  when: configure_user_setup
+
+- name: Execute opam user-setup install for user {{ post_install_user }}
+  become: "{{ opam_use_become }}"
+  become_user: "{{ opam_use_become | ternary(post_install_user, omit) }}"
+  ansible.builtin.command:
+    cmd: opam user-setup install
   register: opam_user_setup
-  changed_when: "'updating' in opam_user_setup.stdout or 'adding' in opam_user_setup.stdout"
+  changed_when: true
+  when:
+    - configure_user_setup
+    - user_setup_dryrun.stdout_lines | reject('search', 'up to date') | list | length > 0

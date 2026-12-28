@@ -3,5 +3,6 @@
   become_user: "{{ opam_use_become | ternary(post_install_user, omit) }}"
   ansible.builtin.command:
     cmd: "{{ vscode_executable_name }} --install-extension {{ vscode_extensions | join(' --install-extension ') }}"
+  register: vscode_result
+  changed_when: "'successfully installed' in vscode_result.stdout"
   when: configure_vscode
-  changed_when: false
